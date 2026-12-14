@@ -35,8 +35,8 @@ CI has no Kubernetes credentials. Argo CD pulls reviewed desired state; Ansible 
 
 | Submodule | Responsibility | Published main snapshot |
 |---|---|---|
-| [gitops-platform-app](gitops-platform-app/README.md) | Reference service, container and release CI | [`7f87397`](https://github.com/SwapnajXD/gitops-platform-app/commit/7f87397f0aa59a19fd0cc98b2ce927ce27e137f9) |
-| [gitops-platform-config](gitops-platform-config/README.md) | Helm, Argo CD, environments, promotion policy and observability | [`2a5cac8`](https://github.com/SwapnajXD/gitops-platform-config/commit/2a5cac824b1fc8df51d7669d1a03041add3385b3) |
+| [gitops-platform-app](gitops-platform-app/README.md) | Reference service, container and release CI | [`593439a`](https://github.com/SwapnajXD/gitops-platform-app/commit/593439a1c668843f38a0aaec06eb087bd7c66dd3) |
+| [gitops-platform-config](gitops-platform-config/README.md) | Helm, Argo CD, environments, promotion policy and observability | [`b3e0396`](https://github.com/SwapnajXD/gitops-platform-config/commit/b3e03963ddd827ef1ac527071495c8fb5bfd1cb1) |
 | [gitops-platform-infra](gitops-platform-infra/README.md) | Ansible existing-cluster bootstrap | [`513e1e3`](https://github.com/SwapnajXD/gitops-platform-infra/commit/513e1e3c48f58a1a998731a85d288f75646a22bc) |
 
 Submodules use the existing GitHub SSH URLs and fixed commits, without tracking a moving branch. The documentation snapshot commits differ from the application/image revisions exercised during acceptance; exact runtime sources and digests are in the [acceptance record](gitops-platform-config/docs/acceptance.md).
