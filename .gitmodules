@@ -1,0 +1,9 @@
+[submodule "gitops-platform-app"]
+	path = gitops-platform-app
+	url = git@github.com:SwapnajXD/gitops-platform-app.git
+[submodule "gitops-platform-config"]
+	path = gitops-platform-config
+	url = git@github.com:SwapnajXD/gitops-platform-config.git
+[submodule "gitops-platform-infra"]
+	path = gitops-platform-infra
+	url = git@github.com:SwapnajXD/gitops-platform-infra.git

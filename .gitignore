@@ -1,0 +1,30 @@
+# Root allowlist: keep workstation files, history and unrelated artifacts out.
+/*
+!/.gitignore
+!/.gitmodules
+!/README.md
+!/docs/
+!/gitops-platform-app/
+!/gitops-platform-config/
+!/gitops-platform-infra/
+/docs/*
+!/docs/PREPARATION.md
+
+# Defense in depth for future root documentation/artifacts.
+**/.worktrees/
+**/.aws/
+**/.agents/
+**/.codex/
+**/.env
+**/.env.*
+**/secrets/
+**/*kubeconfig*
+**/*.pem
+**/*.key
+**/*.tfstate*
+**/*.tfvars
+**/.terraform/
+**/node_modules/
+**/coverage/
+**/artifacts/
+**/*.log

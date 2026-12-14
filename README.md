@@ -1,0 +1,115 @@
+# Kubernetes GitOps & Deployment Platform
+
+A completed delivery platform that turns application commits into tested container images, reviewed deployment changes and automatically reconciled Kubernetes workloads. This portfolio brings together application delivery, desired state and cluster bootstrap at fixed, published revisions.
+
+**Demonstrated:** immutable image promotion, separate dev/prod environments, trusted PR policy, Git-based rollback, restricted workloads and integrated metrics/logs. Historical acceptance covered six healthy Argo CD Applications and four workload/environment deployments.
+
+**Deployment status:** last verified **retired on 2026-12-13** after temporary HomeLab acceptance. Screenshots and results below are historical evidence. Shared infrastructure remains available; a subsequent end-to-end redeployment has not been verified.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Source[Application commit] --> CI[GitHub Actions]
+    CI --> Gates[Tests / smoke test / Trivy / SBOM]
+    Gates --> GHCR[GHCR immutable image digest]
+    GHCR --> PR[Config PR and trusted policy]
+    PR --> Main[Reviewed config main]
+    Main --> Argo[Argo CD]
+    Bootstrap[Ansible on supplied k3s] --> Argo
+    Argo --> Helm[Helm desired state]
+    Helm --> Dev[Dev: GitOps + DeployLab]
+    Helm --> Prod[Prod: GitOps + DeployLab]
+    Dev --> Alloy[Native Alloy]
+    Prod --> Alloy
+    Argo --> Alloy
+    Alloy --> Metrics[Prometheus / Grafana]
+    Alloy --> Logs[Loki / Grafana]
+```
+
+CI has no Kubernetes credentials. Argo CD pulls reviewed desired state; Ansible bootstraps Argo CD against an operator-supplied cluster. The reference service uses Node.js/Fastify, structured Pino logs and Prometheus metrics. DeployLab exercises the same Helm delivery platform as a separate workload.
+
+## Repositories and release snapshot
+
+| Submodule | Responsibility | Published main snapshot |
+|---|---|---|
+| [gitops-platform-app](gitops-platform-app/README.md) | Reference service, container and release CI | [`7f87397`](https://github.com/SwapnajXD/gitops-platform-app/commit/7f87397f0aa59a19fd0cc98b2ce927ce27e137f9) |
+| [gitops-platform-config](gitops-platform-config/README.md) | Helm, Argo CD, environments, promotion policy and observability | [`2a5cac8`](https://github.com/SwapnajXD/gitops-platform-config/commit/2a5cac824b1fc8df51d7669d1a03041add3385b3) |
+| [gitops-platform-infra](gitops-platform-infra/README.md) | Ansible existing-cluster bootstrap | [`513e1e3`](https://github.com/SwapnajXD/gitops-platform-infra/commit/513e1e3c48f58a1a998731a85d288f75646a22bc) |
+
+Submodules use the existing GitHub SSH URLs and fixed commits, without tracking a moving branch. The documentation snapshot commits differ from the application/image revisions exercised during acceptance; exact runtime sources and digests are in the [acceptance record](gitops-platform-config/docs/acceptance.md).
+
+## CI/CD and GitOps promotion
+
+1. Application PRs run lint, coverage and promotion-helper checks. CI builds one image, smoke-tests it, scans it with Trivy and generates an SPDX SBOM. The scan gate rejects fixable HIGH/CRITICAL findings.
+2. A successful main push publishes the validated image to GHCR without rebuilding. Full-SHA tags provide traceability; the digest identifies the deployable artifact.
+3. CI checks source freshness and opens separate dev/prod configuration PRs. It cannot approve or merge them. Production promotes the same tested digest after development review.
+4. A trusted validator from the config PR's base commit checks proposed Git data, approved source/image mappings and registry digests, then reports `gitops/promotion-policy` for the exact PR head.
+5. Reviewed config merges drive Argo CD reconciliation with pruning and self-heal while the project Applications are registered.
+
+[Policy and trust boundaries](gitops-platform-config/docs/promotion-policy.md) document solo-maintainer governance and best-effort cross-repository freshness. GitHub status attribution and SBOMs do not establish complete signed provenance.
+
+![Historical release B pipeline: test, image, publish and promote](gitops-platform-config/docs/screenshots/github-actions-pipeline.png)
+
+## Rollback and acceptance evidence
+
+The accepted development sequence was **A → B → rollback A → restore B**, using reviewed configuration PRs and immutable image references. Production remained on A. Rollback policy accepts an exact historical tag/digest pair from the same environment's first-parent history; restoration uses normal promotion. [PR history and exact release digests](gitops-platform-config/docs/acceptance.md#rollback-evidence) support the demonstration; [operations](gitops-platform-config/docs/operations.md) explains durable Git-based recovery.
+
+| Historical result | Recorded evidence |
+|---|---|
+| Six Argo Applications Synced/Healthy | Root, observer RBAC and four workload/environment Applications |
+| GitOps dev/prod and DeployLab dev/prod | 1/2 replicas per app; NodePorts 30080–30083; browser access verified |
+| Trusted promotion | Config PR #27 merged with four passing checks |
+| Observability | 14/14 targets up; 12 healthy inactive rules; fresh structured logs from both DeployLab production replicas |
+| Controlled retirement | Project workloads and integrations removed; shared infrastructure retained |
+
+These are recorded operator acceptance results, not new measurements. A screenshot does not establish continuous availability. The [complete acceptance record](gitops-platform-config/docs/acceptance.md) preserves evidence attribution and limitations.
+
+![Historical DeployLab production runtime with ready probes and a successful response](gitops-platform-config/docs/screenshots/deploylab-prod.png)
+
+## Security and observability
+
+Workloads run non-root with UID/GID 10001, a read-only root filesystem, dropped capabilities, no privilege escalation and RuntimeDefault seccomp. Application ServiceAccounts disable token automount and have no application RBAC grants. Probes, requests/limits, quotas, LimitRanges and production PDBs control workload behavior. Scoped AppProjects constrain sources, destinations and resource types. CI promotion credentials are separate from Argo's read-only repository credential; Alloy has read-only discovery/log access without Secrets access.
+
+Alloy collects application/Argo Service metrics, DeployLab per-pod metrics and structured Kubernetes logs. Prometheus evaluates rules; Grafana shows availability, request rate, 5xx percentage, P95 latency, process memory and Argo sync/health. Loki supports JSON log exploration. [Collector, dashboards and rules](gitops-platform-config/observability/README.md) document the integration.
+
+![Historical Grafana capture: GitOps dev/prod and DeployLab development telemetry](gitops-platform-config/docs/screenshots/grafana-gitops-overview.png)
+
+The [reviewed screenshot gallery](gitops-platform-config/docs/screenshots/README.md) includes all seven original captures and states what each proves. Images are reused directly from the pinned config submodule.
+
+## Permanent infrastructure and temporary deployments
+
+| Ownership | Scope and lifecycle |
+|---|---|
+| Permanent/shared HomeLab dependencies | Hermes VM, k3s, Argo CD, Traefik, Docker, Tailscale, native Alloy and Athena Prometheus/Grafana/Loki. These pre-existing/shared services remain outside project teardown. |
+| Temporary project deployment | Root and five child Applications; GitOps/DeployLab workloads; four NodePorts; scoped AppProjects, observer access, renewal and project monitoring integration. Retired after acceptance. |
+| Intentionally retained project remnants | Empty namespaces and the interview Grafana dashboard. Retention does not imply running workloads or fresh telemetry. |
+
+The infrastructure repository bootstraps non-HA Argo CD; it does not provision VMs, install k3s or implement Terraform/EKS. HomeLab provisioning and private host operations belong to separate operator documentation. Retirement restored native Docker logging, removed eleven project alert rules and disabled project remote-write reception while preserving the Prometheus data volume and eight shared targets.
+
+## Clone and redeploy
+
+Once this showcase has an authorized remote, clone that remote with `git clone --recurse-submodules <showcase-git-url>`. For an existing clone:
+
+```sh
+git submodule update --init --recursive
+git submodule status
+```
+
+GitHub SSH access is required; private repositories require authorization. Submodule initialization restores the fixed snapshot, not the latest main branches.
+
+For a future interview deployment, follow the [setup guide](gitops-platform-config/docs/setup.md), [infrastructure prerequisites](gitops-platform-infra/README.md) and [verified teardown/redeployment runbook](gitops-platform-config/docs/teardown-redeployment.md):
+
+1. Supply or reuse a healthy cluster, registry access, DNS/private networking and monitoring. Review capacity, ownership, accepted image availability and target-specific settings.
+2. Reuse retained Argo CD where suitable. Restore its private read-only repository credential, three scoped AppProjects and NodePort protection before exposing workloads.
+3. Prepare fresh observer access/renewal and required host integration. Register root last among bootstrap manifests; wait for RBAC before activating credential consumers.
+4. Restore restricted remote-write reception without resetting the Prometheus volume. Merge the project Alloy fragment into native Docker logging, restore eleven source-controlled rules and verify/reuse the retained dashboard.
+5. Verify all six Applications, running digests, replicas, probes, access controls and fresh metrics/logs using the [operations checklist](gitops-platform-config/docs/operations.md). Record new timestamped evidence.
+
+These are retained instructions; no redeployment or live infrastructure operation was performed in preparing this showcase.
+
+## Scope and limitations
+
+Accepted topology was single-node with non-HA Argo CD. NetworkPolicy is disabled; kube-state-metrics is deferred. Full restore/off-host backup integrity, cold-boot behavior, post-deployment LAN rejection, alert delivery, clean-room reproduction and end-to-end redeployment remain unverified. No measured zero-downtime, sustained-load or penetration-test claim is made. Production rollouts should be sequential because shared quotas constrain overlapping surges. Provenance, governance, logging and historical metadata limitations remain in the [acceptance record](gitops-platform-config/docs/acceptance.md#accepted-limitations).
+
+[Repository preparation notes](docs/PREPARATION.md) record local validation, preservation, exclusions and the workspace filesystem blocker. No GitHub repository has been created and nothing has been pushed.
