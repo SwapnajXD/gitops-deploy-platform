@@ -1,8 +1,10 @@
 # Kubernetes GitOps & Deployment Platform
 
-A completed delivery platform that turns application commits into tested container images, reviewed deployment changes and automatically reconciled Kubernetes workloads. This portfolio brings together application delivery, desired state and cluster bootstrap at fixed, published revisions.
+A completed delivery platform that turns application commits into tested container images, reviewed deployment changes and automatically reconciled Kubernetes workloads. This is the portfolio entry point; component READMEs cover application usage, deployment configuration and bootstrap. Submodules pin the documentation snapshots listed below.
 
 **Demonstrated:** immutable image promotion, separate dev/prod environments, trusted PR policy, Git-based rollback, restricted workloads and integrated metrics/logs. Historical acceptance covered six healthy Argo CD Applications and four workload/environment deployments.
+
+**Problem solved:** replace manual deployment steps with tested images, reviewable configuration, a release record in Git and repeatable rollback.
 
 **Deployment status:** last verified **retired on 2026-12-13** after temporary HomeLab acceptance. Screenshots and results below are historical evidence. Shared infrastructure remains available; a subsequent end-to-end redeployment has not been verified.
 
@@ -27,7 +29,7 @@ flowchart LR
     Alloy --> Logs[Loki / Grafana]
 ```
 
-CI has no Kubernetes credentials. Argo CD pulls reviewed desired state; Ansible bootstraps Argo CD against an operator-supplied cluster. The reference service uses Node.js/Fastify, structured Pino logs and Prometheus metrics. DeployLab exercises the same Helm delivery platform as a separate workload.
+CI has no Kubernetes credentials. Argo CD pulls reviewed desired state; Ansible bootstraps Argo CD against an existing cluster. The reference service uses Node.js/Fastify, structured Pino logs and Prometheus metrics. DeployLab exercises the same Helm delivery platform as a separate workload.
 
 ## Repositories and release snapshot
 
@@ -77,26 +79,22 @@ Alloy collects application/Argo Service metrics, DeployLab per-pod metrics and s
 
 The [reviewed screenshot gallery](gitops-platform-config/docs/screenshots/README.md) includes all seven original captures and states what each proves. Images are reused directly from the pinned config submodule.
 
-## Permanent infrastructure and temporary deployments
+## Deployment lifecycle
 
-| Ownership | Scope and lifecycle |
-|---|---|
-| Permanent/shared HomeLab dependencies | Hermes VM, k3s, Argo CD, Traefik, Docker, Tailscale, native Alloy and Athena Prometheus/Grafana/Loki. These pre-existing/shared services remain outside project teardown. |
-| Temporary project deployment | Root and five child Applications; GitOps/DeployLab workloads; four NodePorts; scoped AppProjects, observer access, renewal and project monitoring integration. Retired after acceptance. |
-| Intentionally retained project remnants | Empty namespaces and the interview Grafana dashboard. Retention does not imply running workloads or fresh telemetry. |
+The project used an existing cluster and shared monitoring services for temporary acceptance. The infrastructure repository bootstraps Argo CD; it does not provision VMs, install k3s or implement Terraform/EKS.
 
-The infrastructure repository bootstraps non-HA Argo CD; it does not provision VMs, install k3s or implement Terraform/EKS. HomeLab provisioning and private host operations belong to separate operator documentation. Retirement restored native Docker logging, removed eleven project alert rules and disabled project remote-write reception while preserving the Prometheus data volume and eight shared targets.
+Retirement removed the project Applications, workloads, access integrations, 11 source-controlled alert rules and project collection. Shared infrastructure, empty namespaces and the interview dashboard were retained. Eight shared targets remained; the final acceptance totals of 14 targets and 12 live rules describe the earlier deployed state. The 11 source rules and 12 live rules have different scopes; the retained evidence does not identify the additional live rule.
 
 ## Clone and redeploy
 
-Once this showcase has an authorized remote, clone that remote with `git clone --recurse-submodules <showcase-git-url>`. For an existing clone:
+Clone the showcase with `git clone --recurse-submodules <showcase-git-url>`, using its repository URL. For an existing clone:
 
 ```sh
 git submodule update --init --recursive
 git submodule status
 ```
 
-GitHub SSH access is required; private repositories require authorization. Submodule initialization restores the fixed snapshot, not the latest main branches.
+GitHub SSH access is required; private repositories require authorization. Submodule initialization restores the fixed snapshot, not the latest main branches. These pins include the merged documentation. Pins do not sanitize repository history: cloning a child may also retrieve historical infrastructure metadata and author email. Resolve publication decisions before making the showcase or its children public.
 
 For a future interview deployment, follow the [setup guide](gitops-platform-config/docs/setup.md), [infrastructure prerequisites](gitops-platform-infra/README.md) and [verified teardown/redeployment runbook](gitops-platform-config/docs/teardown-redeployment.md):
 
@@ -106,10 +104,10 @@ For a future interview deployment, follow the [setup guide](gitops-platform-conf
 4. Restore restricted remote-write reception without resetting the Prometheus volume. Merge the project Alloy fragment into native Docker logging, restore eleven source-controlled rules and verify/reuse the retained dashboard.
 5. Verify all six Applications, running digests, replicas, probes, access controls and fresh metrics/logs using the [operations checklist](gitops-platform-config/docs/operations.md). Record new timestamped evidence.
 
-These are retained instructions; no redeployment or live infrastructure operation was performed in preparing this showcase.
+A subsequent end-to-end redeployment remains untested. Record fresh results when deploying again.
 
 ## Scope and limitations
 
 Accepted topology was single-node with non-HA Argo CD. NetworkPolicy is disabled; kube-state-metrics is deferred. Full restore/off-host backup integrity, cold-boot behavior, post-deployment LAN rejection, alert delivery, clean-room reproduction and end-to-end redeployment remain unverified. No measured zero-downtime, sustained-load or penetration-test claim is made. Production rollouts should be sequential because shared quotas constrain overlapping surges. Provenance, governance, logging and historical metadata limitations remain in the [acceptance record](gitops-platform-config/docs/acceptance.md#accepted-limitations).
 
-[Repository preparation notes](docs/PREPARATION.md) record local validation, preservation, exclusions and the workspace filesystem blocker. No GitHub repository has been created and nothing has been pushed.
+The showcase was prepared locally; hosted publication has not been verified. Local all-refs Gitleaks scans passed with zero findings across the four repositories. Final publication refs must be rescanned after changes or history remediation. Historical metadata decisions, live GitHub protection/credential checks and a clean recursive remote clone remain publication/shareability gates. [Preparation notes](docs/PREPARATION.md) preserve the original local setup record.
