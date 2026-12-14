@@ -1,5 +1,7 @@
 # Showcase preparation
 
+> Historical preparation record. An `origin` remote is now configured locally; remote availability and hosted publication have not been verified during documentation cleanup. The no-remote statements below describe the original preparation state.
+
 Prepared on 2026-12-14. This is a standalone local portfolio repository, with no remote configured, no GitHub repository created and no push performed.
 
 ## Location and blocker
