@@ -9,6 +9,11 @@
 !/gitops-platform-infra/
 /docs/*
 !/docs/PREPARATION.md
+!/docs/images/
+/docs/images/*
+!/docs/images/portfolio/
+/docs/images/portfolio/*
+!/docs/images/portfolio/*.png
 
 # Defense in depth for future root documentation/artifacts.
 **/.worktrees/

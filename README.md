@@ -8,6 +8,10 @@ A completed delivery platform that turns application commits into tested contain
 
 **Deployment status:** last verified **retired on 2026-12-13** after temporary HomeLab acceptance. Screenshots and results below are historical evidence. Shared infrastructure remains available; a subsequent end-to-end redeployment has not been verified.
 
+[![Historical DeployLab production runtime showing prod environment, release SHA, passing liveness and readiness probes and an HTTP 200 response](docs/images/portfolio/deploylab-prod.png)](docs/images/portfolio/deploylab-prod.png)
+
+*Historical acceptance capture before retirement on 2026-12-13: DeployLab production served an HTTP 200 response with healthy/ready probes. This single capture does not establish continuous availability or both replicas.* [View full-resolution original](docs/images/portfolio/deploylab-prod.png).
+
 ## Architecture
 
 ```mermaid
@@ -51,7 +55,18 @@ Submodules use the existing GitHub SSH URLs and fixed commits, without tracking 
 
 [Policy and trust boundaries](gitops-platform-config/docs/promotion-policy.md) document solo-maintainer governance and best-effort cross-repository freshness. GitHub status attribution and SBOMs do not establish complete signed provenance.
 
-![Historical release B pipeline: test, image, publish and promote](gitops-platform-config/docs/screenshots/github-actions-pipeline.png)
+[![Successful historical GitHub Actions release B run with test, image, publish and promote jobs and 13 passing tests](docs/images/portfolio/github-actions-pipeline.png)](docs/images/portfolio/github-actions-pipeline.png)
+
+*Historical release B run #23 completed the four delivery jobs successfully. The displayed CI duration is not commit-to-ready deployment time.* [View full-resolution original](docs/images/portfolio/github-actions-pipeline.png).
+
+<details>
+<summary>Supporting evidence: trusted promotion policy</summary>
+
+[![Historical merged config PR 27 with four passing checks including gitops/promotion-policy and no independent reviews](docs/images/portfolio/trusted-promotion-policy.png)](docs/images/portfolio/trusted-promotion-policy.png)
+
+*Config PR #27 records a successful trusted promotion-policy check and merge. The sidebar shows no reviews, consistent with the documented solo-maintainer governance limitation; this was a NodePort configuration PR, not the rollback demonstration.* [View full-resolution original](docs/images/portfolio/trusted-promotion-policy.png).
+
+</details>
 
 ## Rollback and acceptance evidence
 
@@ -67,7 +82,22 @@ The accepted development sequence was **A → B → rollback A → restore B**, 
 
 These are recorded operator acceptance results, not new measurements. A screenshot does not establish continuous availability. The [complete acceptance record](gitops-platform-config/docs/acceptance.md) preserves evidence attribution and limitations.
 
-![Historical DeployLab production runtime with ready probes and a successful response](gitops-platform-config/docs/screenshots/deploylab-prod.png)
+<details>
+<summary>Supporting evidence: historical development and production environments</summary>
+
+[![Historical GitOps reference service showing dev environment, version and release B source SHA](docs/images/portfolio/gitops-dev.png)](docs/images/portfolio/gitops-dev.png)
+
+*The reference service displayed the dev environment and release B source SHA during acceptance.* [View full-resolution original](docs/images/portfolio/gitops-dev.png).
+
+[![Historical reference service page showing version 0.1.0 and release A source SHA](docs/images/portfolio/gitops-prod.png)](docs/images/portfolio/gitops-prod.png)
+
+*Operator-supplied production capture showing release A. The page itself does not display an environment label; production attribution comes from the acceptance record.* [View full-resolution original](docs/images/portfolio/gitops-prod.png).
+
+[![Historical DeployLab development runtime with dev environment, release SHA, healthy and ready probes and experiments disabled](docs/images/portfolio/deploylab-dev.png)](docs/images/portfolio/deploylab-dev.png)
+
+*DeployLab development displayed healthy/ready probes and disabled experiments. The request panel is awaiting a request; this capture does not demonstrate a successful routed response.* [View full-resolution original](docs/images/portfolio/deploylab-dev.png).
+
+</details>
 
 ## Security and observability
 
@@ -75,9 +105,16 @@ Workloads run non-root with UID/GID 10001, a read-only root filesystem, dropped 
 
 Alloy collects application/Argo Service metrics, DeployLab per-pod metrics and structured Kubernetes logs. Prometheus evaluates rules; Grafana shows availability, request rate, 5xx percentage, P95 latency, process memory and Argo sync/health. Loki supports JSON log exploration. [Collector, dashboards and rules](gitops-platform-config/observability/README.md) document the integration.
 
-![Historical Grafana capture: GitOps dev/prod and DeployLab development telemetry](gitops-platform-config/docs/screenshots/grafana-gitops-overview.png)
+<details>
+<summary>Supporting evidence: historical observability</summary>
 
-The [reviewed screenshot gallery](gitops-platform-config/docs/screenshots/README.md) includes all seven original captures and states what each proves. Images are reused directly from the pinned config submodule.
+[![Historical Grafana dashboard crop with GitOps dev and prod scrape availability, Argo CD sync data and DeployLab development telemetry](docs/images/portfolio/grafana-gitops-overview.png)](docs/images/portfolio/grafana-gitops-overview.png)
+
+*Historical GitOps dev/prod and DeployLab development telemetry. Several panels are idle or empty, and the crop omits the dashboard title and selected time range. This is not a DeployLab production dashboard or evidence of current availability.* [View full-resolution original](docs/images/portfolio/grafana-gitops-overview.png).
+
+</details>
+
+The [reviewed screenshot gallery](gitops-platform-config/docs/screenshots/README.md) documents all seven captures and their evidence boundaries. README images are unchanged copies owned by this showcase in `docs/images/portfolio/`, so displaying them does not require submodule initialization. The config repository retains the originals; linked component documentation still requires access to its pinned snapshot.
 
 ## Deployment lifecycle
 
@@ -110,4 +147,4 @@ A subsequent end-to-end redeployment remains untested. Record fresh results when
 
 Accepted topology was single-node with non-HA Argo CD. NetworkPolicy is disabled; kube-state-metrics is deferred. Full restore/off-host backup integrity, cold-boot behavior, post-deployment LAN rejection, alert delivery, clean-room reproduction and end-to-end redeployment remain unverified. No measured zero-downtime, sustained-load or penetration-test claim is made. Production rollouts should be sequential because shared quotas constrain overlapping surges. Provenance, governance, logging and historical metadata limitations remain in the [acceptance record](gitops-platform-config/docs/acceptance.md#accepted-limitations).
 
-The showcase was prepared locally; hosted publication has not been verified. Local all-refs Gitleaks scans passed with zero findings across the four repositories. Final publication refs must be rescanned after changes or history remediation. Historical metadata decisions, live GitHub protection/credential checks and a clean recursive remote clone remain publication/shareability gates. [Preparation notes](docs/PREPARATION.md) preserve the original local setup record.
+The showcase and all three component repositories are public on GitHub and use `main` as their default branch. Hosted README rendering, live branch protection and credential permissions, and anonymous recursive cloning remain unverified. Local all-refs Gitleaks scans passed with zero findings across the four repositories. Final publication refs must be rescanned after changes or history remediation. Historical metadata decisions, live GitHub protection/credential checks and a clean recursive remote clone remain publication/shareability gates. [Preparation notes](docs/PREPARATION.md) preserve the original local setup record.
